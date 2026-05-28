@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Tracker — Setti Lavanya</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:   #0F1E3C;
+      --blue:   #2563EB;
+      --green:  #16A34A;
+      --yellow: #D97706;
+      --red:    #DC2626;
+      --gray:   #64748B;
+      --lgray:  #F1F5F9;
+      --border: #E2E8F0;
+      --white:  #FFFFFF;
+      --text:   #1E293B;
+      --bg:     #F8FAFC;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background:linear-gradient(135deg,var(--navy),#1e3a8a);
+      padding:18px 32px;
+      display:flex; justify-content:space-between; align-items:center;
+      box-shadow:0 2px 12px rgba(0,0,0,0.2);
+    }
+    .logo { font-family:'Playfair Display',serif; font-size:1.4rem; color:white; }
+    .logo span { color:#FCD34D; }
+    .header-right { display:flex; gap:12px; align-items:center; }
+
+    /* Search */
+    .search-form { display:flex; gap:8px; }
+    .search-input {
+      padding:8px 16px; border-radius:8px;
+      border:1.5px solid rgba(255,255,255,0.2);
+      background:rgba(255,255,255,0.1); color:white;
+      font-size:0.88rem; font-family:'DM Sans',sans-serif;
+      outline:none; width:220px;
+      transition:border-color 0.2s, background 0.2s;
+    }
+    .search-input::placeholder { color:rgba(255,255,255,0.4); }
+    .search-input:focus { border-color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.15); }
+    .btn-search {
+      padding:8px 18px; background:#FCD34D; color:var(--navy);
+      border:none; border-radius:8px; font-weight:700;
+      font-family:'DM Sans',sans-serif; font-size:0.85rem; cursor:pointer;
+    }
+
+    /* View toggle */
+    .view-btns { display:flex; background:rgba(255,255,255,0.1); border-radius:8px; overflow:hidden; }
+    .view-btn {
+      padding:7px 14px; border:none; background:transparent;
+      color:rgba(255,255,255,0.6); cursor:pointer; font-size:0.85rem;
+      font-family:'DM Sans',sans-serif; transition:all 0.2s;
+    }
+    .view-btn.active { background:rgba(255,255,255,0.2); color:white; font-weight:700; }
+
+    /* ── MAIN ── */
+    .container { max-width:1300px; margin:0 auto; padding:28px 24px; }
+
+    /* ── STATS ── */
+    .stats-row { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:28px; }
+    .stat-card {
+      background:var(--white); border-radius:16px; padding:18px 20px;
+      border:1px solid var(--border);
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+      display:flex; align-items:center; gap:14px;
+      transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.08); }
+    .stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+    .stat-label { font-size:0.72rem; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; }
+    .stat-val { font-size:1.5rem; font-weight:700; color:var(--navy); line-height:1; }
+
+    /* ── ADD FORM ── */
+    .add-form-card {
+      background:var(--white); border-radius:20px; border:1px solid var(--border);
+      padding:24px 28px; margin-bottom:28px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    }
+    .form-title {
+      font-size:1rem; font-weight:700; color:var(--navy);
+      margin-bottom:18px; display:flex; align-items:center; gap:8px;
+    }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; align-items:end; }
+    .fg { display:flex; flex-direction:column; gap:5px; }
+    .fg label { font-size:0.75rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; }
+    .fg input, .fg select, .fg textarea {
+      padding:9px 13px; border:1.5px solid var(--border); border-radius:10px;
+      font-size:0.88rem; font-family:'DM Sans',sans-serif; color:var(--text);
+      background:var(--lgray); outline:none; transition:border-color 0.2s, background 0.2s;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus { border-color:var(--blue); background:white; }
+    .fg textarea { height:60px; resize:none; }
+    .fg.wide { grid-column: span 2; }
+    .btn-add-job {
+      padding:10px 28px; background:linear-gradient(135deg,var(--blue),var(--navy));
+      color:white; border:none; border-radius:10px; font-size:0.9rem;
+      font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer;
+      transition:transform 0.2s, box-shadow 0.2s; white-space:nowrap; height:40px;
+    }
+    .btn-add-job:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(37,99,235,0.35); }
+
+    /* ── KANBAN BOARD ── */
+    #kanban-view { display:block; }
+    #list-view   { display:none; }
+
+    .kanban-board { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+
+    .kanban-col {
+      background:var(--lgray); border-radius:18px;
+      border:1px solid var(--border); overflow:hidden;
+      min-height:400px;
+    }
+
+    .col-header {
+      padding:14px 18px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .col-title { font-weight:700; font-size:0.9rem; color:white; }
+    .col-count {
+      background:rgba(255,255,255,0.25); color:white;
+      border-radius:50px; padding:2px 10px; font-size:0.78rem; font-weight:700;
+    }
+
+    .col-body {
+      padding:12px; display:flex; flex-direction:column; gap:10px;
+      min-height:350px;
+    }
+    .col-body.drag-over { background:rgba(37,99,235,0.05); border-radius:12px; }
+
+    /* Job Card */
+    .job-card {
+      background:white; border-radius:14px; padding:14px 16px;
+      border:1px solid var(--border);
+      box-shadow:0 2px 8px rgba(0,0,0,0.05);
+      cursor:grab; transition:transform 0.2s, box-shadow 0.2s;
+      user-select:none;
+    }
+    .job-card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,0.1); }
+    .job-card.dragging { opacity:0.5; transform:rotate(2deg); cursor:grabbing; }
+
+    .jc-company { font-weight:700; font-size:0.95rem; color:var(--navy); margin-bottom:3px; }
+    .jc-role    { font-size:0.82rem; color:var(--gray); margin-bottom:8px; }
+
+    .jc-meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .jc-tag {
+      font-size:0.72rem; font-weight:600; padding:3px 9px;
+      border-radius:50px; background:var(--lgray); color:var(--gray);
+    }
+    .jc-tag.date  { background:#EFF6FF; color:var(--blue); }
+    .jc-tag.sal   { background:#F0FDF4; color:var(--green); }
+    .jc-tag.loc   { background:#FEF3C7; color:#B45309; }
+
+    .jc-note {
+      font-size:0.78rem; color:var(--gray); background:var(--lgray);
+      border-radius:8px; padding:6px 10px; margin-bottom:8px;
+      border-left:3px solid var(--blue); line-height:1.5;
+    }
+
+    .jc-actions { display:flex; gap:6px; justify-content:flex-end; }
+    .jc-btn {
+      padding:4px 10px; border-radius:7px; font-size:0.72rem; font-weight:700;
+      font-family:'DM Sans',sans-serif; cursor:pointer; border:none; transition:all 0.2s;
+      text-decoration:none; display:inline-block;
+    }
+    .jc-btn.link-btn { background:#EFF6FF; color:var(--blue); }
+    .jc-btn.link-btn:hover { background:#DBEAFE; }
+    .jc-btn.del-btn  { background:#FEF2F2; color:var(--red); }
+    .jc-btn.del-btn:hover { background:#FEE2E2; }
+    .jc-btn.note-btn { background:#F0FDF4; color:var(--green); }
+
+    /* Empty col */
+    .empty-col {
+      text-align:center; padding:30px 10px;
+      color:var(--gray); font-size:0.82rem;
+      border:2px dashed var(--border); border-radius:12px;
+      margin:4px;
+    }
+    .empty-col .em { font-size:1.8rem; margin-bottom:6px; }
+
+    /* ── LIST VIEW ── */
+    .list-card {
+      background:var(--white); border-radius:16px;
+      border:1px solid var(--border);
+      overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    }
+    .list-header {
+      padding:16px 24px; background:var(--navy); color:white;
+      display:flex; gap:12px; font-size:0.78rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.5px;
+    }
+    .list-row {
+      display:flex; align-items:center; gap:12px;
+      padding:13px 24px; border-bottom:1px solid var(--border);
+      transition:background 0.15s;
+    }
+    .list-row:last-child { border-bottom:none; }
+    .list-row:hover { background:var(--lgray); }
+    .lr-company { flex:1.5; font-weight:700; font-size:0.88rem; color:var(--navy); }
+    .lr-role    { flex:2; font-size:0.85rem; color:var(--gray); }
+    .lr-date    { flex:1; font-size:0.8rem; color:var(--gray); }
+    .lr-status  { flex:1; }
+    .status-badge {
+      display:inline-block; padding:4px 12px; border-radius:50px;
+      font-size:0.72rem; font-weight:700;
+    }
+    .status-Applied   { background:#EFF6FF; color:var(--blue); }
+    .status-Interview { background:#FEF3C7; color:#B45309; }
+    .status-Offer     { background:#F0FDF4; color:var(--green); }
+    .status-Rejected  { background:#FEF2F2; color:var(--red); }
+    .lr-actions { display:flex; gap:6px; }
+
+    /* ── NOTE MODAL ── */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,0.5); z-index:1000;
+      align-items:center; justify-content:center;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:white; border-radius:20px; padding:28px;
+      width:100%; max-width:440px;
+      box-shadow:0 24px 60px rgba(0,0,0,0.2);
+      animation:popIn 0.25s ease;
+    }
+    @keyframes popIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal h3 { font-size:1.1rem; color:var(--navy); margin-bottom:16px; }
+    .modal textarea {
+      width:100%; height:120px; padding:12px; border:1.5px solid var(--border);
+      border-radius:10px; font-size:0.9rem; font-family:'DM Sans',sans-serif;
+      resize:none; outline:none; margin-bottom:14px;
+    }
+    .modal textarea:focus { border-color:var(--blue); }
+    .modal-btns { display:flex; gap:10px; justify-content:flex-end; }
+    .btn-cancel {
+      padding:9px 20px; background:var(--lgray); color:var(--gray);
+      border:none; border-radius:9px; cursor:pointer;
+      font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:600;
+    }
+    .btn-save {
+      padding:9px 22px; background:var(--blue); color:white;
+      border:none; border-radius:9px; cursor:pointer;
+      font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:700;
+    }
+
+    @media(max-width:900px) {
+      .kanban-board { grid-template-columns:1fr 1fr; }
+      .stats-row    { grid-template-columns:repeat(3,1fr); }
+    }
+    @media(max-width:600px) {
+      .kanban-board { grid-template-columns:1fr; }
+      .stats-row    { grid-template-columns:1fr 1fr; }
+      header { flex-direction:column; gap:12px; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">🎯 Job <span>Tracker</span><div style="font-size:0.72rem;color:rgba(255,255,255,0.5);font-family:'DM Sans',sans-serif;font-weight:400">by Setti Lavanya</div></div>
+  <div class="header-right">
+    <form class="search-form" method="GET" action="/">
+      <input class="search-input" type="text" name="search" placeholder="Search company or role..." value="{{ search }}"/>
+      <button class="btn-search" type="submit">🔍</button>
+    </form>
+    <div class="view-btns">
+      <button class="view-btn active" id="kanban-btn" onclick="switchView('kanban')">📋 Kanban</button>
+      <button class="view-btn" id="list-btn" onclick="switchView('list')">📄 List</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── STATS ── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#EFF6FF">📨</div>
+      <div><div class="stat-label">Total Applied</div><div class="stat-val">{{ total }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#DBEAFE">⏳</div>
+      <div><div class="stat-label">Pending</div><div class="stat-val" style="color:var(--blue)">{{ applied }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FEF3C7">🗣️</div>
+      <div><div class="stat-label">Interviews</div><div class="stat-val" style="color:var(--yellow)">{{ interviews }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#DCFCE7">🏆</div>
+      <div><div class="stat-label">Offers</div><div class="stat-val" style="color:var(--green)">{{ offers }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#DCFCE7">📈</div>
+      <div><div class="stat-label">Success Rate</div><div class="stat-val" style="color:var(--green)">{{ success_rate }}%</div></div>
+    </div>
+  </div>
+
+  <!-- ── ADD JOB FORM ── -->
+  <div class="add-form-card">
+    <div class="form-title">➕ Add New Application</div>
+    <form method="POST" action="/add">
+      <div class="form-grid">
+        <div class="fg">
+          <label>Company *</label>
+          <input type="text" name="company" placeholder="e.g. TCS, Infosys" required/>
+        </div>
+        <div class="fg">
+          <label>Role *</label>
+          <input type="text" name="role" placeholder="e.g. Python Developer" required/>
+        </div>
+        <div class="fg">
+          <label>Status</label>
+          <select name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>Date Applied</label>
+          <input type="date" name="date_applied" value="{{ today }}"/>
+        </div>
+        <div class="fg">
+          <label>Salary (Optional)</label>
+          <input type="text" name="salary" placeholder="e.g. 4.5 LPA"/>
+        </div>
+        <div class="fg">
+          <label>Location</label>
+          <input type="text" name="location" placeholder="e.g. Hyderabad"/>
+        </div>
+        <div class="fg wide">
+          <label>Job Link</label>
+          <input type="url" name="job_link" placeholder="https://linkedin.com/jobs/..."/>
+        </div>
+        <div class="fg wide">
+          <label>Notes</label>
+          <textarea name="note" placeholder="Interview date, HR name, anything useful..."></textarea>
+        </div>
+        <div class="fg" style="justify-content:flex-end">
+          <button type="submit" class="btn-add-job">+ Add Job</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── KANBAN VIEW ── -->
+  <div id="kanban-view">
+    <div class="kanban-board">
+      {% set col_colors = {"Applied":"#2563EB","Interview":"#D97706","Offer":"#16A34A","Rejected":"#DC2626"} %}
+      {% for status in statuses %}
+      <div class="kanban-col">
+        <div class="col-header" style="background:{{ col_colors[status] }}">
+          <span class="col-title">
+            {% if status=="Applied" %}⏳{% elif status=="Interview" %}🗣️{% elif status=="Offer" %}🏆{% else %}❌{% endif %}
+            {{ status }}
+          </span>
+          <span class="col-count">{{ kanban[status]|length }}</span>
+        </div>
+        <div class="col-body" id="col-{{ status }}" ondragover="dragOver(event)" ondrop="drop(event,'{{ status }}')">
+          {% if kanban[status] %}
+            {% for job in kanban[status] %}
+            <div class="job-card" draggable="true" id="card-{{ job['id'] }}"
+                 ondragstart="dragStart(event,{{ job['id'] }})">
+              <div class="jc-company">{{ job['company'] }}</div>
+              <div class="jc-role">{{ job['role'] }}</div>
+              <div class="jc-meta">
+                <span class="jc-tag date">📅 {{ job['date_applied'] }}</span>
+                {% if job['salary'] %}<span class="jc-tag sal">💰 {{ job['salary'] }}</span>{% endif %}
+                {% if job['location'] %}<span class="jc-tag loc">📍 {{ job['location'] }}</span>{% endif %}
+              </div>
+              {% if job['note'] %}
+                <div class="jc-note">📝 {{ job['note'] }}</div>
+              {% endif %}
+              <div class="jc-actions">
+                {% if job['job_link'] %}
+                  <a href="{{ job['job_link'] }}" target="_blank" class="jc-btn link-btn">🔗 Link</a>
+                {% endif %}
+                <button class="jc-btn note-btn" onclick="openNote({{ job['id'] }},'{{ job['note']|replace("'","\\'") }}')">✏️ Note</button>
+                <a href="/delete/{{ job['id'] }}" class="jc-btn del-btn" onclick="return confirm('Delete this application?')">🗑</a>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-col">
+              <div class="em">
+                {% if status=="Applied" %}📨{% elif status=="Interview" %}🗣️{% elif status=="Offer" %}🏆{% else %}❌{% endif %}
+              </div>
+              <div>Drop cards here<br/>or add a new job</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ── LIST VIEW ── -->
+  <div id="list-view">
+    <div class="list-card">
+      <div class="list-header">
+        <span style="flex:1.5">Company</span>
+        <span style="flex:2">Role</span>
+        <span style="flex:1">Date</span>
+        <span style="flex:1">Status</span>
+        <span style="flex:1">Actions</span>
+      </div>
+      {% if jobs %}
+        {% for job in jobs %}
+        <div class="list-row">
+          <div class="lr-company">{{ job['company'] }}{% if job['location'] %}<div style="font-size:0.75rem;color:var(--gray);font-weight:400">📍 {{ job['location'] }}</div>{% endif %}</div>
+          <div class="lr-role">{{ job['role'] }}{% if job['salary'] %}<div style="font-size:0.75rem;color:var(--green);font-weight:600">💰 {{ job['salary'] }}</div>{% endif %}</div>
+          <div class="lr-date">{{ job['date_applied'] }}</div>
+          <div class="lr-status"><span class="status-badge status-{{ job['status'] }}">{{ job['status'] }}</span></div>
+          <div class="lr-actions">
+            {% if job['job_link'] %}<a href="{{ job['job_link'] }}" target="_blank" class="jc-btn link-btn">🔗</a>{% endif %}
+            <button class="jc-btn note-btn" onclick="openNote({{ job['id'] }},'{{ job['note']|replace("'","\\'") }}')">✏️</button>
+            <a href="/delete/{{ job['id'] }}" class="jc-btn del-btn" onclick="return confirm('Delete?')">🗑</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="padding:40px;text-align:center;color:var(--gray)">
+          <div style="font-size:2rem;margin-bottom:8px">🎯</div>
+          <div>No applications yet — add your first one above!</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── NOTE MODAL ── -->
+<div class="modal-overlay" id="noteModal">
+  <div class="modal">
+    <h3>✏️ Edit Note</h3>
+    <form method="POST" id="noteForm">
+      <textarea name="note" id="noteText" placeholder="Interview date, HR contact, follow-up date..."></textarea>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeNote()">Cancel</button>
+        <button type="submit" class="btn-save">Save Note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ── VIEW SWITCHER ──
+  function switchView(view) {
+    document.getElementById('kanban-view').style.display = view==='kanban' ? 'block' : 'none';
+    document.getElementById('list-view').style.display   = view==='list'   ? 'block' : 'none';
+    document.getElementById('kanban-btn').classList.toggle('active', view==='kanban');
+    document.getElementById('list-btn').classList.toggle('active',   view==='list');
+    localStorage.setItem('jobTrackerView', view);
+  }
+
+  // Restore last view
+  const savedView = localStorage.getItem('jobTrackerView') || 'kanban';
+  switchView(savedView);
+
+  // ── DRAG & DROP ──
+  let draggedId = null;
+
+  function dragStart(event, jobId) {
+    draggedId = jobId;
+    event.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => document.getElementById('card-'+jobId)?.classList.add('dragging'), 0);
+  }
+
+  function dragOver(event) {
+    event.preventDefault();
+    event.currentTarget.classList.add('drag-over');
+  }
+
+  function drop(event, newStatus) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    if (!draggedId) return;
+
+    // Call Flask backend to update status in database
+    fetch(`/update-status/${draggedId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        // Reload page to show updated board
+        window.location.reload();
+      }
+    });
+  }
+
+  // Remove drag-over highlight when leaving
+  document.querySelectorAll('.col-body').forEach(col => {
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+  });
+
+  // ── NOTE MODAL ──
+  function openNote(jobId, currentNote) {
+    document.getElementById('noteForm').action = `/update-note/${jobId}`;
+    document.getElementById('noteText').value = currentNote || '';
+    document.getElementById('noteModal').classList.add('open');
+    document.getElementById('noteText').focus();
+  }
+
+  function closeNote() {
+    document.getElementById('noteModal').classList.remove('open');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('noteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeNote();
+  });
+</script>
+</body>
+</html>
